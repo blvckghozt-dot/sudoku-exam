@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SUDOKU RENMA">
 <meta property="og:url" content="https://sudokurenma.mathaday.app/">
-<meta property="og:title" content="SUDOKU RENMA · 数独練磨 — เล่นซูโดกุ ปริศนาประจำวัน และสร้างข้อสอบฟรี">
+<meta property="og:title" content="SUDOKU RENMA · 数独練磨 — เล่นซูโดกุ ปริศนาประจำวัน และสร้างข้อสอบ">
 <meta property="og:description" content="ซูโดกุ 20 รูปแบบ เล่นบนเว็บได้ทันที มีปริศนาประจำวันพร้อมตารางอันดับ และสร้างชุดข้อสอบตามแบบฟอร์มศิลปหัตถกรรม/EduPLOYS พร้อมเฉลย PDF">
 <meta property="og:image" content="https://sudokurenma.mathaday.app/og-cover.png">
 <meta property="og:image:width" content="1200">
@@ -98,7 +98,9 @@
   .icon:hover{border-color:var(--sumi)}
   .pages{display:flex;flex-direction:column;align-items:center;gap:22px}
   .page{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(60,50,30,.08)}
-  .page canvas{display:block}
+  .page canvas{display:block;max-width:100%;height:auto}
+  .pages>div,.page{max-width:100%}
+  #viewExam main{min-width:0}
   .pcap{font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
   .empty{color:var(--mute);text-align:center;margin-top:20vh;font-size:16px}
 
@@ -195,6 +197,7 @@
     body{height:auto;min-height:100%}
     .view.on{overflow:visible}
   }
+  @media print{ body.pro-noprint #pages{display:none!important} }
   @media print{
     header,aside,.pcap,#viewPlay{display:none!important}
     body{display:block;background:#fff}
@@ -362,12 +365,15 @@
         <select id="paper"><option value="A4">A4</option><option value="Letter">Letter</option></select></div>
       <div><label>รหัสชุดข้อสอบ</label><input type="text" id="seed"></div>
     </div>
+    <div><label>แนวหน้าข้อสอบ</label>
+      <select id="layout"><option value="l">แนวนอน หน้าละ 2 ข้อ</option><option value="p2">แนวตั้ง หน้าละ 2 ข้อ</option><option value="p1">แนวตั้ง หน้าละ 1 ข้อ</option></select></div>
     <button class="btn ghost" id="newSeed">สุ่มชุดใหม่ทั้งหมด</button>
     <div class="small" style="margin-top:6px">ใช้รหัสชุดเดิม = ได้ข้อสอบชุดเดิมทุกครั้ง</div>
     <label class="check"><input type="checkbox" id="optCover" checked> หน้าปก (ชื่อ โรงเรียน ตารางคะแนน)</label>
     <label class="check"><input type="checkbox" id="optKey" checked> แสดงเฉลยในหน้าตัวอย่าง</label>
   </fieldset>
 
+  <div id="wPro" hidden></div>
   <button class="btn" id="genBtn">สร้างข้อสอบ</button>
   <button class="btn ghost" id="pdfBtn" disabled>บันทึก PDF (ข้อสอบ + เฉลย)</button>
   <button class="btn ghost" id="examBtn" disabled>บันทึก PDF (เฉพาะข้อสอบ)</button>
@@ -1098,12 +1104,17 @@ function coverPageHS(st,puzzles){
 }
 
 function puzzlePage(st,pair,startIdx){
-  return {orient:'l',draw(ctx,W,H){
-    const M=40,gap=40,colW=(W-2*M-gap)/2;
-    ctx.strokeStyle='#000';ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(W/2,M);ctx.lineTo(W/2,H-M);ctx.stroke();
+  const tall=st.layout==='p1'||st.layout==='p2';
+  return {orient:tall?'p':'l',draw(ctx,W,H){
+    // แนวนอน: 2 ข้อซ้าย-ขวา · แนวตั้ง: 2 ข้อบน-ล่าง หรือหน้าละข้อ
+    const M=40,gap=tall?28:40,rows=st.layout==='p2'?2:1;
+    const colW=tall?W-2*M:(W-2*M-gap)/2,rowH=(H-2*M-(rows-1)*gap)/rows;
+    ctx.strokeStyle='#000';ctx.lineWidth=0.8;
+    if(!tall){ctx.beginPath();ctx.moveTo(W/2,M);ctx.lineTo(W/2,H-M);ctx.stroke()}
+    else if(rows===2){ctx.beginPath();ctx.moveTo(M,H/2);ctx.lineTo(W-M,H/2);ctx.stroke()}
     pair.forEach((P,k)=>{
       const i=startIdx+k,it=st.items[i];
-      const x0=M+k*(colW+gap);let y=M+18;
+      const x0=tall?M:M+k*(colW+gap),top=tall?M+k*(rowH+gap):M;let y=top+18;
       ctx.fillStyle='#000';font(ctx,14.5,true);
       const pts=itemPoints(st,i,P);
       const head=(st.style==='edu'||st.style==='hs')?`${i+1}. ${itemTitle(it,st.style)} (${pts} คะแนน)`:`${i+1}. ${itemTitle(it,st.style)} ${pts} คะแนน`;
@@ -1115,7 +1126,7 @@ function puzzlePage(st,pair,startIdx){
       for(const l of wrap(ctx,txt,colW)){textAt(ctx,l,x0,y);y+=lh}
       y+=12;
       const ext=gridExtent(P);
-      const S=Math.min(cellCap(P,false),colW/ext.w,(H-M-y)/ext.h);
+      const S=Math.min(cellCap(P,false)*(st.layout==='p1'?1.5:1),colW/ext.w,(top+rowH-y)/ext.h);
       drawGrid(ctx,P,x0+(colW-S*ext.w)/2+ext.pad*S,y+ext.pad*S,S,'puzzle');
     });
     footer(ctx,st,W,H,'ข้อสอบ');
@@ -1151,7 +1162,8 @@ function buildPages(st,puzzles,which){
   const pages=[];
   if(which!=='key'){
     if(st.cover)pages.push(coverPage(st,puzzles));
-    for(let i=0;i<puzzles.length;i+=2)pages.push(puzzlePage(st,puzzles.slice(i,i+2),i));
+    const per=st.layout==='p1'?1:2;
+    for(let i=0;i<puzzles.length;i+=per)pages.push(puzzlePage(st,puzzles.slice(i,i+per),i));
   }
   if(which==='key'||which==='all'||(which==='preview'&&st.key))pages.push(...answerPages(st,puzzles));
   return pages;
@@ -1237,7 +1249,7 @@ const TEXT_PAIRS=[
  ['หัวเรื่อง บรรทัดที่ 1','Title line 1'],['หัวเรื่อง บรรทัดที่ 2','Title line 2'],['หัวเรื่อง บรรทัดที่ 3','Title line 3'],['หัวเรื่องหน้าเฉลย','Answer key title'],
  ['รายการข้อ','Puzzles'],['+ เพิ่มข้อ','+ Add puzzle'],['↻ = สุ่มเฉพาะข้อนั้นใหม่ · ✕ = ลบข้อ','↻ = re-roll that puzzle · ✕ = remove'],
  ['ตั้งค่า','Settings'],['กรอบย่อย 6x6 / 8x8','Box shape 6x6 / 8x8'],['แนวนอน (2x3 / 2x4)','Horizontal (2x3 / 2x4)'],['แนวตั้ง (3x2 / 4x2)','Vertical (3x2 / 4x2)'],['สุ่มแต่ละข้อ','Random per puzzle'],
- ['รอบการแข่งขัน','Round'],['รอบคัดเลือก','Qualifying'],['รอบชิงชนะเลิศ','Final'],['ขนาดกระดาษ','Paper size'],['รหัสชุดข้อสอบ','Set code'],
+ ['รอบการแข่งขัน','Round'],['รอบคัดเลือก','Qualifying'],['รอบชิงชนะเลิศ','Final'],['ขนาดกระดาษ','Paper size'],['แนวหน้าข้อสอบ','Exam page layout'],['แนวนอน หน้าละ 2 ข้อ','Landscape, 2 per page'],['แนวตั้ง หน้าละ 2 ข้อ','Portrait, 2 per page'],['แนวตั้ง หน้าละ 1 ข้อ','Portrait, 1 per page'],['รหัสชุดข้อสอบ','Set code'],
  ['สุ่มชุดใหม่ทั้งหมด','New random set'],['ใช้รหัสชุดเดิม = ได้ข้อสอบชุดเดิมทุกครั้ง','Same set code = same puzzles every time'],
  ['หน้าปก (ชื่อ โรงเรียน ตารางคะแนน)','Cover page (name, school, score table)'],['แสดงเฉลยในหน้าตัวอย่าง','Show answer key in preview'],
  ['บันทึก PDF (ข้อสอบ + เฉลย)','Save PDF (exam + key)'],['บันทึก PDF (เฉพาะข้อสอบ)','Save PDF (exam only)'],['บันทึก PDF (เฉพาะเฉลย)','Save PDF (key only)'],['สั่งพิมพ์','Print'],
@@ -1342,7 +1354,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem('sudokuExamState'));
 
 function renderForm(){
   for(const k of ['t1','t2','t3','t4','seed'])$(k).value=state[k];
-  $('paper').value=state.paper;$('optCover').checked=state.cover;$('optKey').checked=state.key;
+  $('paper').value=state.paper;$('layout').value=state.layout||'l';$('optCover').checked=state.cover;$('optKey').checked=state.key;
   $('boxMode').value=state.boxMode;$('round').value=state.round;
   const edu=state.style==='edu';
   $('roundWrap').style.visibility=edu?'visible':'hidden';
@@ -1444,11 +1456,67 @@ async function buildPDFBlob(which){
   }
   return makePDF(rendered);
 }
+/* ---------- Pro: บันทึก / พิมพ์ข้อสอบ (ใช้ฟรีไม่จำกัดถึง 31 ธ.ค. 2569 จากนั้นฟรีเดือนละ 2 ชุด) ---------- */
+// ล็อกแบบเบาในเบราว์เซอร์ · ศูนย์บัญชีเป็นคนนับ · 1 ชุด = โจทย์ชุดเดียวกัน (รหัสชุด + รายการข้อ) ข้อสอบและเฉลยรวมกัน
+const PRO_START=Date.parse('2027-01-01T00:00:00+07:00'),PRO_ACC='https://account.mathaday.app';
+const PRO_ON=/(^|.)mathaday.app$/.test(location.hostname);
+let proInfo=null,proWhy='';
+const proGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const proSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const proPaid=()=>(proGet('renmaPro')?.expires||0)>Date.now();
+const proMonth=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,7);
+const proDone=()=>{const c=proGet('renmaProSets');return c&&c.month===proMonth()?c.sets:[]};   // ชุดที่นับแล้วเดือนนี้
+const proKey=()=>String(hashStr(JSON.stringify([state.seed,state.diff,state.boxMode,state.items.map(i=>[i.type,i.size,i.salt||0])])));
+const proFree=k=>!PRO_ON||Date.now()<PRO_START||proPaid()||proDone().includes(k);
+async function proSdk(){
+  if(!window.MathADay)await new Promise(r=>{const s=document.createElement('script');s.src=PRO_ACC+'/sdk.js';s.onload=r;s.onerror=()=>{s.remove();r()};document.head.appendChild(s)});
+  return window.MathADay;
+}
+async function proRefresh(){
+  if(!PRO_ON)return;
+  const x=await (await proSdk())?.entitlements?.(true);
+  if(x){proInfo=x;const g=x.signedIn?x.apps?.sudoku:null;proSet('renmaPro',g?.paid?{expires:g.expires}:null);if(g?.paid||g?.free?.left>0||(x.signedIn&&proWhy==='signin'))proWhy=''}
+  proPaint();
+}
+function proPaint(){
+  const box=$('wPro');if(!box)return;
+  box.hidden=!PRO_ON||proPaid();if(box.hidden){box.innerHTML='';return}
+  const card=h=>'<div style="border:1px solid currentColor;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.7">'+h+'</div>';
+  if(Date.now()<PRO_START){box.innerHTML=card(L('📢 การบันทึกและพิมพ์ข้อสอบใช้ฟรีไม่จำกัดถึง 31 ธ.ค. 2569 ตั้งแต่ 1 ม.ค. 2570 ฟรีเดือนละ 2 ชุด มากกว่านั้นเป็นฟีเจอร์ Pro','📢 Saving and printing exams is free and unlimited until 31 Dec 2026. From 1 Jan 2027: 2 free sets a month, more with Pro.'));return}
+  const back=encodeURIComponent(location.origin+location.pathname+location.hash);
+  const link=(href,text,cls)=>'<a class="btn '+cls+'" style="display:block;text-decoration:none;text-align:center;margin-top:8px" href="'+href+'">'+text+'</a>';
+  const buy=link(PRO_ACC+'/pricing?return='+back,L('ดูราคา / สมัคร Pro','Pricing / get Pro'),'');
+  const login=link(PRO_ACC+'/?return='+back,L('เข้าสู่ระบบ','Sign in'),'ghost');
+  const free=proInfo&&proInfo.signedIn?proInfo.apps?.sudoku?.free:null;
+  let h;
+  if(proWhy==='net')h=L('⚠️ ตรวจสิทธิ์ไม่ได้ ต่ออินเทอร์เน็ตแล้วลองอีกครั้ง','⚠️ Could not check your access. Connect to the internet and try again.');
+  else if(proWhy==='signin'||(proInfo&&!proInfo.signedIn))h=L('🔒 เข้าสู่ระบบเพื่อบันทึกหรือพิมพ์ข้อสอบ ฟรีเดือนละ 2 ชุด','🔒 Sign in to save or print exams: 2 free sets a month.')+login+buy;
+  else if(proWhy==='quota'||(free&&free.left<1))h=L('🔒 ใช้สิทธิ์ฟรีของเดือนนี้ครบ 2 ชุดแล้ว (ชุดที่เคยบันทึกในเครื่องนี้ยังบันทึกซ้ำได้)','🔒 You have used both free sets this month. Sets already saved on this device can be saved again.')+buy;
+  else h=(free?L('ฟรีเดือนนี้เหลือ '+free.left+' / '+free.limit+' ชุด',free.left+' of '+free.limit+' free sets left this month'):L('ฟรีเดือนละ 2 ชุด','2 free sets a month'))+buy;
+  box.innerHTML=card(h);
+}
+// บันทึก/พิมพ์ชุดนี้ได้ไหม (นับสิทธิ์ครั้งแรกของชุดในเดือนนั้น)
+const proPending={};
+function proAllow(k){
+  if(proFree(k))return Promise.resolve(true);
+  return proPending[k]||(proPending[k]=(async()=>{
+    const r=await (await proSdk())?.useQuota?.('sudoku');
+    if(r?.ok){proSet('renmaProSets',{month:proMonth(),sets:[...proDone(),k]});proWhy='';await proRefresh();if(!r.unlimited)status(L('ใช้สิทธิ์ฟรี 1 ชุด เหลือ '+r.free.left+' ชุด','1 free set used, '+r.free.left+' left'),'ok');return true}
+    proWhy=r?.reason==='signin'?'signin':r?.reason==='quota'||r?.reason==='locked'?'quota':'net';
+    proPaint();$('wPro').scrollIntoView({behavior:'smooth',block:'center'});
+    status(proWhy==='net'?L('ตรวจสิทธิ์ไม่ได้ ลองอีกครั้ง','Could not check your access'):L('ยังบันทึกชุดนี้ไม่ได้','This set cannot be saved yet'),'err');
+    return false;
+  })().finally(()=>{delete proPending[k]}));
+}
+addEventListener('beforeprint',()=>document.body.classList.toggle('pro-noprint',!!puzzles&&!proFree(proKey())));
+
 async function exportPDF(which){
   if(!puzzles)return;
   if(built!==JSON.stringify(state)){status(L('มีการแก้ไขการตั้งค่า กด “สร้างข้อสอบ” ใหม่ก่อนบันทึก','Settings changed — press “Generate” again before saving'),'err');return}
   const btn=which==='key'?$('keyBtn'):which==='exam'?$('examBtn'):$('pdfBtn');btn.disabled=true;
   try{
+    const k=proKey();
+    if(!await proAllow(k)||proKey()!==k){btn.disabled=false;return}
     const blob=await buildPDFBlob(which);
     const safe=s=>s.replace(/[\\/:*?"<>|]/g,'').trim();
     const name=(which==='key'?safe(state.t4||'เฉลยซูโดกุ'):safe(state.t1||'ซูโดกุ')+(which==='exam'?' ข้อสอบ':' ข้อสอบและเฉลย'))+` (${state.seed}).pdf`;
@@ -1461,13 +1529,14 @@ async function exportPDF(which){
 
 /* ===== events ===== */
 document.querySelectorAll('#presetSeg button').forEach(b=>b.onclick=()=>{
-  const keep={diff:state.diff,paper:state.paper,cover:state.cover,key:state.key,seed:state.seed};puzzles=null;
+  const keep={diff:state.diff,paper:state.paper,layout:state.layout,cover:state.cover,key:state.key,seed:state.seed};puzzles=null;
   state=Object.assign(defaultState(b.dataset.p),keep);save();renderForm();generate();
 });
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{state.diff=b.dataset.d;save();renderForm();generate()});
 for(const k of ['t1','t2','t3','t4'])$(k).addEventListener('input',()=>{state[k]=$(k).value;save();if(puzzles){built=JSON.stringify(state);preview()}});
 $('seed').addEventListener('change',()=>{state.seed=$('seed').value.trim()||randomSeed();save();renderForm();generate()});
 $('paper').onchange=()=>{state.paper=$('paper').value;save();if(puzzles){built=JSON.stringify(state);preview()}};
+$('layout').onchange=()=>{state.layout=$('layout').value;save();if(puzzles){built=JSON.stringify(state);preview()}};
 $('optCover').onchange=()=>{state.cover=$('optCover').checked;save();if(puzzles){built=JSON.stringify(state);preview()}};
 $('boxMode').onchange=()=>{state.boxMode=$('boxMode').value;save();generate()};
 $('round').onchange=()=>{state.round=$('round').value;
@@ -1485,7 +1554,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')openSupport(false)})
 $('pdfBtn').onclick=()=>exportPDF('all');
 $('examBtn').onclick=()=>exportPDF('exam');
 $('keyBtn').onclick=()=>exportPDF('key');
-$('printBtn').onclick=()=>window.print();
+$('printBtn').onclick=async()=>{const k=proKey();if(await proAllow(k)&&proKey()===k)window.print()};
 if(window.top===window.self){$('printBtn').style.display='block';$('printNote').dataset.alt='1';$('printNote').textContent=L('สั่งพิมพ์ได้ทันทีด้วยปุ่ม “สั่งพิมพ์” หรือเปิดไฟล์ PDF ที่บันทึกไว้แล้วกด Ctrl+P','Print right away with the “Print” button, or open the saved PDF and press Ctrl+P')}
 
 state=load()||defaultState('r1');
@@ -2048,7 +2117,9 @@ const VF='<span title="ยืนยันด้วยบัญชี Google" sty
   $('dGoogle').onclick=e=>{e.preventDefault();MathADay.signIn(location.href)};
 })();
 
-$('langBtn').onclick=()=>setLang(LANG==='en'?'th':'en');
+$('langBtn').onclick=()=>{setLang(LANG==='en'?'th':'en');proPaint()};
+proRefresh();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')proRefresh()});
 window.__play=G;window.__daily=D;
 </script>
 </body>

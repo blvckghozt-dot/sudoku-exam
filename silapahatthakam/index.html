@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ข้อสอบซูโดกุ งานศิลปหัตถกรรมนักเรียน สร้างเองพร้อมเฉลย บันทึก PDF · SUDOKU RENMA</title>
+<meta name="description" content="สร้างชุดข้อสอบซูโดกุตามแบบฟอร์มงานศิลปหัตถกรรมนักเรียน ระดับประถมและมัธยม พร้อมเฉลย บันทึกเป็น PDF สั่งพิมพ์ได้ ทุกกระดานตรวจแล้วว่ามีคำตอบเดียว เปิดใช้บนเว็บ ไม่ต้องติดตั้ง">
+<link rel="canonical" href="https://sudokurenma.mathaday.app/silapahatthakam/">
+<meta name="theme-color" content="#b8432f">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SUDOKU RENMA">
+<meta property="og:url" content="https://sudokurenma.mathaday.app/silapahatthakam/">
+<meta property="og:title" content="ข้อสอบซูโดกุ งานศิลปหัตถกรรมนักเรียน สร้างเองพร้อมเฉลย บันทึก PDF">
+<meta property="og:description" content="สร้างชุดข้อสอบซูโดกุตามแบบฟอร์มศิลปหัตถกรรม ระดับประถมและมัธยม พร้อมเฉลย บันทึกเป็น PDF">
+<meta property="og:image" content="https://sudokurenma.mathaday.app/og-cover.png">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"SUDOKU RENMA","url":"https://sudokurenma.mathaday.app/","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"th","description":"เว็บแอปซูโดกุสำหรับครูและนักเรียน เล่นเกม ปริศนาประจำวัน และสร้างชุดข้อสอบซูโดกุพร้อมเฉลย บันทึกเป็น PDF"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"ข้อสอบซูโดกุงานศิลปหัตถกรรมนักเรียนมีกี่ระดับ","acceptedAnswer":{"@type":"Answer","text":"แอปมีแบบฟอร์มระดับประถมและระดับมัธยม (ม.ต้น/ม.ปลาย) และโหมดแข่งขัน EduPLOYS (ซูโดกุโปร) ให้เลือกสร้างชุดข้อสอบ"}},
+{"@type":"Question","name":"ข้อสอบที่สร้างมีเฉลยไหม","acceptedAnswer":{"@type":"Answer","text":"มี สร้างพร้อมเฉลยในครั้งเดียว บันทึกเป็น PDF ข้อสอบพร้อมเฉลย หรือเฉพาะเฉลย และทุกหน้าพิมพ์รหัสชุดไว้มุมล่างเพื่อจับคู่ข้อสอบกับเฉลย"}},
+{"@type":"Question","name":"แต่ละกระดานมีคำตอบเดียวจริงไหม","acceptedAnswer":{"@type":"Answer","text":"ทุกกระดานที่สร้างผ่านการตรวจแล้วว่ามีคำตอบเดียว"}},
+{"@type":"Question","name":"ต้องติดตั้งโปรแกรมไหม","acceptedAnswer":{"@type":"Answer","text":"ไม่ต้อง เปิดใช้งานบนเว็บเบราว์เซอร์ได้ทันที ทั้งคอมพิวเตอร์และมือถือ"}}
+]}]}
+</script>
+<style>
+  :root{--washi:#f4f1ea;--paper:#fffdf9;--sumi:#1d1c1a;--ink2:#5d5951;--line:#e2dccf;--shu:#b8432f;--shu-soft:#f7e9e4;--ai:#24395a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Sarabun','Leelawadee UI',Tahoma,sans-serif;background:var(--washi);color:var(--sumi);font-size:17px;line-height:1.75}
+  header{background:var(--paper);border-bottom:1px solid var(--line)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  header a.brand{font-weight:700;letter-spacing:.04em;color:var(--sumi);text-decoration:none}
+  header a.open{background:var(--shu);color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:600}
+  h1{font-size:clamp(26px,5vw,38px);line-height:1.3;margin:36px 0 12px}
+  h2{font-size:24px;margin:40px 0 8px;color:var(--ai)}
+  h3{font-size:18px;margin:0 0 4px}
+  p{margin:8px 0}
+  .lead{font-size:19px;color:var(--ink2)}
+  .cta{display:inline-block;background:var(--shu);color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:10px;margin:16px 0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card p{font-size:15.5px;color:var(--ink2);margin:0}
+  ol,ul{padding-left:22px}
+  li{margin:6px 0}
+  details{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  .rules{background:var(--shu-soft);border-radius:12px;padding:6px 20px 10px}
+  footer{margin:48px 0 32px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+  footer a{color:var(--ai)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/">SUDOKU RENMA · 数独練磨</a>
+  <a class="open" href="/#exam">สร้างข้อสอบ</a>
+</div></header>
+
+<main class="wrap">
+  <h1>ข้อสอบซูโดกุ งานศิลปหัตถกรรมนักเรียน<br>สร้างเองได้ พร้อมเฉลย บันทึก PDF</h1>
+  <p class="lead">ครูที่เตรียมนักเรียนไปแข่งซูโดกุ หรืออยากได้ข้อสอบซ้อมหลายชุด สร้างได้เองบนเว็บ เลือกแบบฟอร์มระดับประถมหรือมัธยม ได้ข้อสอบและเฉลยพร้อมสั่งพิมพ์ในไม่กี่นาที ไม่ต้องติดตั้งโปรแกรม</p>
+  <a class="cta" href="/#exam">เปิดหน้าสร้างข้อสอบ</a>
+
+  <h2>สิ่งที่สร้างได้</h2>
+  <div class="cards">
+    <div class="card"><h3>ศิลปหัตถกรรม · ประถม</h3><p>แบบฟอร์มข้อสอบซูโดกุสำหรับระดับชั้นประถมศึกษา</p></div>
+    <div class="card"><h3>ศิลปหัตถกรรม · มัธยม</h3><p>แบบฟอร์มสำหรับระดับ ม.ต้น และ ม.ปลาย มีหน้าปกแบบบันทึกคะแนน</p></div>
+    <div class="card"><h3>EduPLOYS (ซูโดกุโปร)</h3><p>โหมดแข่งขันเกมถอดรหัสปริศนาตัวเลข</p></div>
+  </div>
+  <ul>
+    <li>ขนาดกระดาน 6×6, 8×8 และ 9×9 เลือกระดับความยากได้ 3 ระดับ</li>
+    <li>ซูโดกุหลายรูปแบบ เช่น Classic, Diagonal, Jigsaw, Windoku, Killer, Alphabet และอื่นๆ รวม 20 รูปแบบ</li>
+    <li>ทุกกระดานตรวจแล้วว่ามีคำตอบเดียว</li>
+    <li>บันทึกเป็น PDF แบบข้อสอบพร้อมเฉลย หรือเฉพาะเฉลย เลือกกระดาษ A4 หรือ Letter</li>
+    <li>ทุกหน้าพิมพ์รหัสชุดไว้มุมล่าง ใช้จับคู่ข้อสอบกับเฉลยได้ไม่สับสน</li>
+  </ul>
+
+  <h2>วิธีสร้างข้อสอบ</h2>
+  <ol>
+    <li>เปิดเมนู <a href="/#exam">สร้างข้อสอบ</a></li>
+    <li>เลือกแบบฟอร์ม (ประถม, มัธยม หรือ EduPLOYS)</li>
+    <li>ใส่หัวเรื่อง รอบ และเวลาสอบตามที่ต้องการ แล้วเลือกจำนวนข้อและระดับความยาก</li>
+    <li>ดูตัวอย่างในหน้าจอ แล้วกดบันทึก PDF</li>
+    <li>เปิดไฟล์ PDF แล้วสั่งพิมพ์ด้วย Ctrl+P</li>
+  </ol>
+
+  <h2>กติกาซูโดกุแบบสั้น</h2>
+  <div class="rules">
+    <p>เติมตัวเลขลงในช่องว่างให้ครบ โดยในแต่ละแถว แต่ละคอลัมน์ และแต่ละกรอบย่อย ต้องมีตัวเลขแต่ละตัวปรากฏเพียงครั้งเดียว สำหรับกระดาน 9×9 ใช้เลข 1-9 ส่วนรูปแบบพิเศษ (เช่น Diagonal หรือ Windoku) จะมีเงื่อนไขเพิ่มเติม ซึ่งแสดงอธิบายไว้ในแอป</p>
+  </div>
+
+  <h2>ลองเล่นก่อนสร้างข้อสอบ</h2>
+  <p>ถ้าอยากรู้ว่าข้อสอบหน้าตาเป็นอย่างไร ลอง<a href="/#play">เล่นซูโดกุบนเว็บ</a>ได้เลย มีคำใบ้ทีละขั้นและจับเวลา หรือเล่น<a href="/">ปริศนาประจำวัน</a>ที่ทุกคนได้โจทย์เดียวกันและมีตารางอันดับ</p>
+
+  <h2>คำถามที่พบบ่อย</h2>
+  <details><summary>ข้อสอบซูโดกุงานศิลปหัตถกรรมนักเรียนมีกี่ระดับ</summary><p>แอปมีแบบฟอร์มระดับประถมและระดับมัธยม (ม.ต้น/ม.ปลาย) และโหมดแข่งขัน EduPLOYS (ซูโดกุโปร)</p></details>
+  <details><summary>ข้อสอบที่สร้างมีเฉลยไหม</summary><p>มี สร้างพร้อมเฉลยในครั้งเดียว บันทึกเป็น PDF ข้อสอบพร้อมเฉลย หรือเฉพาะเฉลย และทุกหน้ามีรหัสชุดไว้จับคู่</p></details>
+  <details><summary>แต่ละกระดานมีคำตอบเดียวจริงไหม</summary><p>ใช่ ทุกกระดานที่สร้างผ่านการตรวจแล้วว่ามีคำตอบเดียว</p></details>
+  <details><summary>ต้องติดตั้งโปรแกรมไหม</summary><p>ไม่ต้อง เปิดบนเว็บเบราว์เซอร์ได้ทันที ทั้งคอมพิวเตอร์และมือถือ</p></details>
+
+  <footer>
+    SUDOKU RENMA เป็นส่วนหนึ่งของ <a href="https://mathaday.app/">Math a Day</a> · <a href="/">เปิดแอป</a> · <a href="https://account.mathaday.app/terms">เงื่อนไขการใช้งาน</a>
+  </footer>
+</main>
+</body>
+</html>

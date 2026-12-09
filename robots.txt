@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sudokurenma.mathaday.app/sitemap.xml

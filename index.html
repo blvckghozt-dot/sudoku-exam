@@ -60,11 +60,11 @@
   fieldset{border:1px solid var(--line);border-radius:4px;padding:10px 12px 12px;margin:0 0 12px;background:var(--paper)}
   legend{font-weight:600;font-size:13px;padding:0 6px;color:var(--ink2);letter-spacing:.04em}
   label{display:block;font-size:12.5px;color:var(--mute);margin:6px 0 3px}
-  input[type=text],input[type=number],select{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2);border-radius:3px;background:#fff;color:var(--sumi)}
+  input[type=text],input[type=number],select{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line2);border-radius:3px;background:var(--paper);color:var(--sumi)}
   input:focus,select:focus{outline:2px solid var(--ai-soft);border-color:var(--ai)}
   .row{display:flex;gap:8px;align-items:center}
   .row>*{flex:1;min-width:0}
-  .seg{display:flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:#fff}
+  .seg{display:flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:var(--paper)}
   .seg button{flex:1;border:0;background:none;font-size:13.5px;padding:7px 4px;cursor:pointer;color:var(--ink2)}
   .seg button+button{border-left:1px solid var(--line2)}
   .seg button.on{background:var(--sumi);color:#fff}
@@ -94,7 +94,7 @@
   .item{display:grid;grid-template-columns:22px minmax(0,1fr) 62px 50px 28px 28px;gap:4px;align-items:center}
   .item .n{font-weight:600;text-align:right;font-size:12.5px;color:var(--mute)}
   .item select,.item input{padding:5px 4px;font-size:13px}
-  .icon{border:1px solid var(--line2);background:#fff;border-radius:3px;height:30px;cursor:pointer;font-size:14px;line-height:1;padding:0;color:var(--ink2)}
+  .icon{border:1px solid var(--line2);background:var(--paper);border-radius:3px;height:30px;cursor:pointer;font-size:14px;line-height:1;padding:0;color:var(--ink2)}
   .icon:hover{border-color:var(--sumi)}
   .pages{display:flex;flex-direction:column;align-items:center;gap:22px}
   .page{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(60,50,30,.08)}
@@ -112,18 +112,18 @@
   .board-title{font-size:17px;font-weight:700}
   .board-meta{font-size:13px;color:var(--mute)}
   .timer{margin-left:auto;font-family:var(--mincho);font-weight:800;font-size:22px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-  .tbtn{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:3px 9px;cursor:pointer;font-size:12.5px;color:var(--ink2)}
+  .tbtn{border:1px solid var(--line2);background:var(--paper);border-radius:3px;padding:3px 9px;cursor:pointer;font-size:12.5px;color:var(--ink2)}
   #boardWrap{position:relative;width:100%;touch-action:manipulation}
   #board{display:block;margin:0 auto;cursor:pointer;outline:none}
   .pause-cover{position:absolute;inset:0;background:var(--paper);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:16px;color:var(--ink2)}
   .pause-cover.on{display:flex}
   .rule-text{font-size:13.5px;line-height:1.65;color:var(--ink2);margin:12px 4px 0}
   .keypad{display:grid;gap:6px;margin-top:12px}
-  .key{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:10px 0;font-size:20px;cursor:pointer;color:var(--ai);font-weight:600}
+  .key{border:1px solid var(--line2);background:var(--paper);border-radius:3px;padding:10px 0;font-size:20px;cursor:pointer;color:var(--ai);font-weight:600}
   .key:hover{border-color:var(--ai)}
   .key.done{opacity:.35}
   .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-  .tool{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:7px 0;font-size:13px;cursor:pointer;color:var(--ink2)}
+  .tool{border:1px solid var(--line2);background:var(--paper);border-radius:3px;padding:7px 0;font-size:13px;cursor:pointer;color:var(--ink2)}
   .tool.on{background:var(--ai);border-color:var(--ai);color:#fff}
   .side h3{font-size:12.5px;letter-spacing:.14em;color:var(--mute);margin:0 0 8px;font-weight:600;display:flex;align-items:center;gap:8px}
   .side h3 .kj{font-family:var(--mincho);color:var(--shu);font-size:14px;letter-spacing:0}
@@ -157,7 +157,7 @@
   .lb tr.me td{background:var(--shu-soft)}
   .lb .lv{font-size:11px;color:var(--mute);margin-left:4px}
   .share{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-  .share button,.share a{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:8px 2px;font-size:13px;cursor:pointer;color:var(--sumi);text-align:center;text-decoration:none}
+  .share button,.share a{border:1px solid var(--line2);background:var(--paper);border-radius:3px;padding:8px 2px;font-size:13px;cursor:pointer;color:var(--sumi);text-align:center;text-decoration:none}
   .share .fb{color:#1877f2} .share .ln{color:#06c755} .share .x{color:#111}
   .result-big{font-family:var(--mincho);font-weight:800;font-size:34px;letter-spacing:.04em;text-align:center;margin:4px 0}
   .result-sub{text-align:center;font-size:14px;color:var(--ink2)}
@@ -210,6 +210,26 @@
   }
 </style>
 <style id="pagestyle"></style>
+<script>(function(){var t;try{t=(document.cookie.match(/(?:^|; )mad_theme=(dark|light)/)||[])[1]||localStorage.getItem('mad:theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
+<script defer src="https://account.mathaday.app/bar.js" data-app="sudoku"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<style id="mad-look">
+/* Math a Day shared look. The puzzle board and exam pages stay paper white (canvas draws black ink). */
+:root[data-theme="dark"]{--washi:#0b0720;--paper:#1b1342;--sumi:#f2efff;--ink2:#cfc8ee;--mute:#b4abda;--line:#3b2c7a;--line2:#4d3c99;--shu:#ff7ccd;--shu-soft:#3a1440;--ai:#7ddcf0;--ai-soft:#12304d;--matcha:#4ee2a8;--ok:#4ee2a8;--warn:#ff7b8f;color-scheme:dark}
+:root[data-theme="light"]{--washi:#f7f5ff;--paper:#fff;--sumi:#1b1240;--ink2:#453a78;--mute:#6b609c;--line:#ddd5f5;--line2:#cfc6f0;--shu:#be185d;--shu-soft:#fde7f1;--ai:#0e7490;--ai-soft:#e0f4f8;--matcha:#0f7a4f;--ok:#0f7a4f;--warn:#b4233c;color-scheme:light}
+body{font-family:"Noto Sans Thai",system-ui,"Segoe UI",sans-serif;background-image:none}
+h1,h2,legend,.btn,nav.tabs button,.board-title{font-family:"Chakra Petch","Noto Sans Thai",system-ui,sans-serif}
+header::after{background:linear-gradient(100deg,#22d3ee,#a78bfa 55%,#ff7ccd);right:auto;width:96px}
+.seal{background:linear-gradient(100deg,#22d3ee,#a78bfa 55%,#ff7ccd);color:#12082b}
+.btn,.seg button.on{border-radius:99px}
+.seg{border-radius:99px}
+:root[data-theme] .btn:not(.ghost),:root[data-theme] .seg button.on,:root[data-theme] .tool.on{background:linear-gradient(100deg,#22d3ee,#a78bfa 55%,#ff7ccd);border-color:transparent;color:#12082b}
+:root[data-theme="light"] .btn:not(.ghost),:root[data-theme="light"] .seg button.on,:root[data-theme="light"] .tool.on{background:#6d28d9;color:#fff}
+#board{background:#fffdf9;border-radius:4px}
+.page{--paper:#fff;--sumi:#1d1c1a;--mute:#8b867c;color-scheme:light}
+:root[data-theme="dark"] .tag.ok{background:#0f3b33}
+:root[data-theme="dark"] .share .x{color:#f2efff}
+</style>
 </head>
 <body>
 <header>
@@ -1498,9 +1518,20 @@ function proPaint(){
 // บันทึก/พิมพ์ชุดนี้ได้ไหม (นับสิทธิ์ครั้งแรกของชุดในเดือนนั้น)
 const proPending={};
 function proAllow(k){
+  return proGate(k).then(ok=>(ok&&madeSet(k,`${state.t1||'ซูโดกุ'} · ${state.items.length} กระดาน · รหัส ${state.seed}`),ok));
+}
+// นับ "สร้างชุดแล้ว 1 ชุด" ครั้งเดียวต่อชุด · ถ้าเข้าสู่ระบบ ชื่อชุดจะอยู่ในประวัติที่หน้าสมาชิก (ไม่ส่งโจทย์)
+const madeSeen = new Set();
+function madeSet(key, title) {
+  if (madeSeen.has(key) || !/(^|\.)mathaday\.app$/.test(location.hostname)) return;
+  madeSeen.add(key);
+  fetch('https://account.mathaday.app/api/made/sudoku', { method: 'POST', mode: 'no-cors', credentials: 'include', keepalive: true, body: JSON.stringify({ title }) }).catch(() => {});
+}
+function proGate(k){
   if(proFree(k))return Promise.resolve(true);
   return proPending[k]||(proPending[k]=(async()=>{
     const r=await (await proSdk())?.useQuota?.('sudoku');
+    if(r&&!r.ok&&(r.reason==='signin'||r.reason==='quota'||r.reason==='locked'))window.MadBar?.limit({reason:r.reason==='signin'?'signin':'quota'});
     if(r?.ok){proSet('renmaProSets',{month:proMonth(),sets:[...proDone(),k]});proWhy='';await proRefresh();if(!r.unlimited)status(L('ใช้สิทธิ์ฟรี 1 ชุด เหลือ '+r.free.left+' ชุด','1 free set used, '+r.free.left+' left'),'ok');return true}
     proWhy=r?.reason==='signin'?'signin':r?.reason==='quota'||r?.reason==='locked'?'quota':'net';
     proPaint();$('wPro').scrollIntoView({behavior:'smooth',block:'center'});

@@ -94,6 +94,7 @@
   .item{display:grid;grid-template-columns:22px minmax(0,1fr) 62px 50px 28px 28px;gap:4px;align-items:center}
   .item .n{font-weight:600;text-align:right;font-size:12.5px;color:var(--mute)}
   .item select,.item input{padding:5px 4px;font-size:13px}
+  .item .ibox{grid-column:2/-1}
   .icon{border:1px solid var(--line2);background:var(--paper);border-radius:3px;height:30px;cursor:pointer;font-size:14px;line-height:1;padding:0;color:var(--ink2)}
   .icon:hover{border-color:var(--sumi)}
   .pages{display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -311,7 +312,7 @@ header::after{background:linear-gradient(100deg,#22d3ee,#a78bfa 55%,#ff7ccd);rig
         <label>รูปแบบ</label><select id="pType"></select>
         <div class="row">
           <div><label>ขนาด</label><select id="pSize"></select></div>
-          <div><label>กรอบย่อย</label><select id="pBox"><option value="random">สุ่ม</option><option value="h">แนวนอน</option><option value="v">แนวตั้ง</option></select></div>
+          <div><label>กรอบย่อย 6x6 / 8x8</label><select id="pBox"><option value="random">สุ่ม</option><option value="h">แนวนอน</option><option value="v">แนวตั้ง</option></select></div>
         </div>
         <label>ระดับความยาก</label>
         <div class="seg" id="pDiff"><button data-d="easy">ง่าย</button><button data-d="medium">ปานกลาง</button><button data-d="hard">ยาก</button></div>
@@ -1372,6 +1373,9 @@ function load(){try{const s=JSON.parse(localStorage.getItem('sudokuExamState'));
   if(s.preset==='r2'&&s.style==='r2')s.style='hs';
   s.boxMode=s.boxMode||PRESETS[s.preset].boxMode;s.round=s.round||'qual';return s}}catch(e){}return null}
 
+/* แนวกรอบของข้อ: เลือกเฉพาะข้อได้ ถ้าไม่เลือกใช้ค่ารวมของชุด */
+const boxOf=it=>(it.size!==9&&it.box)||state.boxMode;
+
 function renderForm(){
   for(const k of ['t1','t2','t3','t4','seed'])$(k).value=state[k];
   $('paper').value=state.paper;$('layout').value=state.layout||'l';$('optCover').checked=state.cover;$('optKey').checked=state.key;
@@ -1392,10 +1396,12 @@ function renderForm(){
     const opts=Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===it.type?' selected':''}>${L(v.th,v.en)}</option>`).join('');
     const sizes=TYPES[it.type].sizes.map(s=>`<option value="${s}"${s===it.size?' selected':''}>${s}x${s}</option>`).join('');
     const finalPts=edu&&state.round==='final';
+    const boxSel=it.size===9?'':`<select class="ibox" data-k="box" aria-label="${L('กรอบย่อยข้อนี้','Box shape for this puzzle')}">${[['',L('กรอบย่อย: ตามที่ตั้งไว้ทั้งชุด','Boxes: same as the set')],['h',L('กรอบย่อย: แนวนอน','Boxes: horizontal')+' '+boxText(it.size,'h')],['v',L('กรอบย่อย: แนวตั้ง','Boxes: vertical')+' '+boxText(it.size,'v')]].map(([v,t])=>`<option value="${v}"${v===(it.box||'')?' selected':''}>${t}</option>`).join('')}</select>`;
     d.innerHTML=`<span class="n">${i+1}.</span><select data-k="type">${opts}</select><select data-k="size">${sizes}</select>
-      <input type="number" min="0" data-k="points" value="${finalPts&&puzzles&&puzzles[i]?puzzles[i].blanks:it.points}" title="${finalPts?L('คะแนนเต็ม = จำนวนช่องว่าง','Full marks = blank cells'):L('คะแนน','Points')}"${finalPts?' disabled':''}><button class="icon" data-a="re" title="${L('สุ่มข้อนี้ใหม่','Re-roll this puzzle')}">↻</button><button class="icon" data-a="del" title="${L('ลบข้อ','Remove')}">✕</button>`;
+      <input type="number" min="0" data-k="points" value="${finalPts&&puzzles&&puzzles[i]?puzzles[i].blanks:it.points}" title="${finalPts?L('คะแนนเต็ม = จำนวนช่องว่าง','Full marks = blank cells'):L('คะแนน','Points')}"${finalPts?' disabled':''}><button class="icon" data-a="re" title="${L('สุ่มข้อนี้ใหม่','Re-roll this puzzle')}">↻</button><button class="icon" data-a="del" title="${L('ลบข้อ','Remove')}">✕</button>${boxSel}`;
     d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{
       const k=el.dataset.k;
+      if(k==='box'){if(el.value)it.box=el.value;else delete it.box;save();generate();return}
       if(k==='type'){it.type=el.value;if(!TYPES[it.type].sizes.includes(it.size))it.size=TYPES[it.type].sizes.at(-1)}
       else if(k==='size')it.size=+el.value; else it.points=+el.value||0;
       save();renderForm();
@@ -1422,8 +1428,8 @@ async function generate(){
     for(let i=0;i<state.items.length;i++){
       const it=state.items[i];
       status(L(`กำลังสร้างข้อ ${i+1}/${state.items.length} …`,`Generating puzzle ${i+1}/${state.items.length} …`));await tick();
-      const seed=hashStr(`${state.seed}|${i}|${it.type}|${it.size}|${state.diff}|${it.salt||0}|${state.boxMode}`);
-      out.push(generatePuzzle(it.type,it.size,state.diff,seed,state.boxMode));
+      const seed=hashStr(`${state.seed}|${i}|${it.type}|${it.size}|${state.diff}|${it.salt||0}|${boxOf(it)}`);
+      out.push(generatePuzzle(it.type,it.size,state.diff,seed,boxOf(it)));
     }
     puzzles=out;built=JSON.stringify(state);
     renderForm();preview();
@@ -1486,7 +1492,7 @@ const proSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const proPaid=()=>(proGet('renmaPro')?.expires||0)>Date.now();
 const proMonth=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,7);
 const proDone=()=>{const c=proGet('renmaProSets');return c&&c.month===proMonth()?c.sets:[]};   // ชุดที่นับแล้วเดือนนี้
-const proKey=()=>String(hashStr(JSON.stringify([state.seed,state.diff,state.boxMode,state.items.map(i=>[i.type,i.size,i.salt||0])])));
+const proKey=()=>String(hashStr(JSON.stringify([state.seed,state.diff,state.boxMode,state.items.map(i=>[i.type,i.size,i.salt||0,...(boxOf(i)!==state.boxMode?[boxOf(i)]:[])])])));
 const proFree=k=>!PRO_ON||Date.now()<PRO_START||proPaid()||proDone().includes(k);
 async function proSdk(){
   if(!window.MathADay)await new Promise(r=>{const s=document.createElement('script');s.src=PRO_ACC+'/sdk.js';s.onload=r;s.onerror=()=>{s.remove();r()};document.head.appendChild(s)});
@@ -1615,7 +1621,15 @@ function renderPlayForm(){
 }
 $('pType').onchange=()=>{pref.type=$('pType').value;renderPlayForm();lsSet(PREF_KEY,pref)};
 $('pSize').onchange=()=>{pref.size=+$('pSize').value;renderPlayForm();lsSet(PREF_KEY,pref)};
-$('pBox').onchange=()=>{pref.box=$('pBox').value;lsSet(PREF_KEY,pref)};
+$('pBox').onchange=()=>{
+  const box=$('pBox').value,c=G.cfg;
+  // เลือกแนวตั้ง/แนวนอนแล้วเปลี่ยนกระดานให้ทันที เว้นแต่กระดานตอนนี้เป็นแนวนั้นอยู่แล้ว
+  const change=box!=='random'&&!(G.P&&c.type===pref.type&&c.size===pref.size&&c.diff===pref.diff&&G.P.orient===box);
+  const playing=G.P&&!G.done&&!G.revealed&&(G.val.some(v=>v)||G.notes.some(v=>v));
+  if(change&&playing&&!confirm(L('เปลี่ยนแนวกรอบย่อยต้องเริ่มกระดานใหม่ ตัวเลขที่เติมไว้จะหายไป ต้องการเปลี่ยนไหม','Changing the box shape starts a new board and clears what you filled in. Change it?'))){$('pBox').value=pref.box;return}
+  pref.box=box;lsSet(PREF_KEY,pref);
+  if(change)newGame();
+};
 document.querySelectorAll('#pDiff button').forEach(b=>b.onclick=()=>{pref.diff=b.dataset.d;renderPlayForm();lsSet(PREF_KEY,pref)});
 
 /* ---------- เริ่ม / โหลดเกม ---------- */

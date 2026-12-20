@@ -163,6 +163,7 @@
   .result-big{font-family:var(--mincho);font-weight:800;font-size:34px;letter-spacing:.04em;text-align:center;margin:4px 0}
   .result-sub{text-align:center;font-size:14px;color:var(--ink2)}
   .mini-seg{margin:0 0 8px}
+  .fb-for{font-weight:700;font-size:15px;margin-bottom:6px}
   .mini-seg button{padding:5px 4px;font-size:12.5px}
   [hidden]{display:none!important}
 
@@ -317,6 +318,22 @@ header::after{background:linear-gradient(100deg,#22d3ee,#a78bfa 55%,#ff7ccd);rig
         <label>ระดับความยาก</label>
         <div class="seg" id="pDiff"><button data-d="easy">ง่าย</button><button data-d="medium">ปานกลาง</button><button data-d="hard">ยาก</button></div>
         <button class="btn" id="pNew">เริ่มกระดานใหม่</button>
+      </div>
+      <div class="block" id="fBlock">
+        <h3><span class="kj">番付</span>ตารางอันดับ</h3>
+        <div class="fb-for" id="fFor"></div>
+        <div id="fPre">
+          <label for="fName">ชื่อที่จะแสดงในตารางอันดับ</label>
+          <input type="text" id="fName" maxlength="24" placeholder="เช่น ด.ญ.มะลิ ป.6/1" autocomplete="nickname">
+          <div class="small" id="fAcc" hidden style="margin:-2px 0 8px"></div>
+          <button class="btn shu" id="fStart">🏆 เริ่มแข่งขึ้นอันดับ</button>
+          <div class="small" style="margin-top:8px">แข่งตามรูปแบบ ขนาด และระดับที่เลือกด้านบน · ไม่มีคำใบ้ ตรวจ และเฉลย · หยุดเวลาไม่ได้ · เล่นซ้ำได้ ตารางใช้เวลาที่ดีที่สุด · ถ้าสลับไปหน้าจออื่น กระดานจะถูกซ่อนและนับจำนวนครั้ง</div>
+        </div>
+        <div class="hint-box" id="fMsg" hidden></div>
+        <button class="btn shu" id="fRetry" hidden>ส่งผลอีกครั้ง</button>
+        <div class="seg mini-seg" id="fPeriod" style="margin-top:12px"><button data-p="all" class="on">ตลอดกาล</button><button data-p="week">สัปดาห์นี้</button></div>
+        <div class="hist" id="fBoard" style="max-height:420px"></div>
+        <button class="btn ghost" id="fRefresh" style="font-size:13px;padding:7px">รีเฟรชอันดับ</button>
       </div>
       <div class="block">
         <h3><span class="kj">正解</span>คำใบ้และเฉลย</h3>
@@ -1256,6 +1273,9 @@ const TEXT_PAIRS=[
  ['กำลังแข่ง — เติมให้ครบทุกช่อง ระบบจะส่งคำตอบให้อัตโนมัติ','In progress — fill every cell and your answer is sent automatically'],
  ['แชร์','Share'],['คัดลอกข้อความ','Copy text'],['บันทึกรูปผลงาน','Save result image'],
  ['ตารางอันดับ','Leaderboard'],['วันนี้','Today'],['เมื่อวาน','Yesterday'],['รีเฟรชอันดับ','Refresh'],
+ ['🏆 เริ่มแข่งขึ้นอันดับ','🏆 Start a ranked game'],['ส่งผลอีกครั้ง','Send result again'],['ตลอดกาล','All time'],['สัปดาห์นี้','This week'],
+ ['แข่งตามรูปแบบ ขนาด และระดับที่เลือกด้านบน · ไม่มีคำใบ้ ตรวจ และเฉลย · หยุดเวลาไม่ได้ · เล่นซ้ำได้ ตารางใช้เวลาที่ดีที่สุด · ถ้าสลับไปหน้าจออื่น กระดานจะถูกซ่อนและนับจำนวนครั้ง',
+  'Uses the variant, size and difficulty chosen above · no hints, checking or solution · the clock cannot be paused · play as often as you like, your best time counts · if you switch away, the board is hidden and the number of times you left is counted'],
  ['เลือกโหมดเกม','Choose a mode'],['รูปแบบ','Variant'],['ขนาด','Size'],['กรอบย่อย','Box shape'],['สุ่ม','Random'],['แนวนอน','Horizontal'],['แนวตั้ง','Vertical'],
  ['ระดับความยาก','Difficulty'],['ง่าย','Easy'],['ปานกลาง','Medium'],['ยาก','Hard'],['เริ่มกระดานใหม่','New board'],
  ['คำใบ้และเฉลย','Hints & solution'],['คำใบ้ (ขั้นที่ 1)','Hint (step 1)'],
@@ -1293,7 +1313,7 @@ function swapText(str){
 function applyLang(){
   document.documentElement.lang=LANG==='en'?'en':'th';
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
-    const p=n.parentElement;if(!p||p.closest('script,style,#pages,#items,#hist,#dBoard,#stats,#status,#hintBox,#gTitle,#gMeta,#gRule,#dDate,#dType,#dRank,#dTime,#presetNote,#roundNote'))return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement;if(!p||p.closest('script,style,#pages,#items,#hist,#dBoard,#fBoard,#fFor,#fMsg,#stats,#status,#hintBox,#gTitle,#gMeta,#gRule,#dDate,#dType,#dRank,#dTime,#presetNote,#roundNote'))return NodeFilter.FILTER_REJECT;
     return NodeFilter.FILTER_ACCEPT}});
   const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   for(const n of nodes){const v=swapText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
@@ -1308,7 +1328,7 @@ function setLang(l){
   LANG=l;try{localStorage.setItem('renmaLang',l)}catch(e){}
   applyLang();
   // ข้อความที่สร้างจากโค้ด
-  try{renderPlayForm();renderHistory();updateHintUI()}catch(e){}
+  try{renderPlayForm();renderHistory();updateHintUI();rkPaint();loadFreeBoard()}catch(e){}
   try{if(G.P){if(G.mode==='daily'){dailyTexts();updateDailyUI();loadBoard();
       if($('pauseCover').classList.contains('on')){if(D.cover==='start')showCover(L('กด “เริ่มปริศนาวันนี้”<br>เพื่อเปิดโจทย์และเริ่มจับเวลา','Press “Start today’s puzzle”<br>to reveal the board and start the clock'),null);else if(D.cover)showCover(L('ซ่อนกระดานไว้ — เวลายังเดินต่อ','The board is hidden — the clock keeps running'),L('กลับมาเล่น','Back to the game'))}}
     else{gameTexts();updateBanner()}}}catch(e){console.error(e)}
@@ -1320,7 +1340,7 @@ function setLang(l){
 function gameTexts(){
   const c=G.cfg;if(!c)return;
   $('gTitle').textContent=modeLabel(c);
-  $('gMeta').textContent=`${DIFF_TH[c.diff]} · ${L('รหัส','code')} ${c.seed}`;
+  $('gMeta').textContent=metaText(c);
   $('gRule').textContent=ruleText(c.type,c.size,G.P.orient);
 }
 function dailyTexts(){
@@ -1602,7 +1622,8 @@ window.__test={generatePuzzle,solve,buildModel,buildPDFBlob,get state(){return s
 /* ================== เมนู 1: เล่นเกม ================== */
 const PLAY_KEY='renmaGame',HIST_KEY='renmaHistory',PREF_KEY='renmaPlayPref';
 const DIFF_TH={get easy(){return L('ง่าย','Easy')},get medium(){return L('ปานกลาง','Medium')},get hard(){return L('ยาก','Hard')}};
-const G={mode:'free',P:null,cfg:null,val:null,notes:null,wrong:null,sel:-1,noteMode:false,undo:[],secs:0,paused:false,done:false,revealed:false,hints:0,hint:{level:0,cell:-1},L:null};
+const G={mode:'free',P:null,cfg:null,val:null,notes:null,wrong:null,sel:-1,noteMode:false,undo:[],secs:0,paused:false,done:false,revealed:false,hints:0,hint:{level:0,cell:-1},L:null,rk:null};
+const F={period:'all',key:'',seq:0};   // ตารางอันดับโหมดอิสระที่กำลังแสดง
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const fmtTime=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
@@ -1618,13 +1639,14 @@ function renderPlayForm(){
   $('pSize').innerHTML=sizes.map(s=>`<option value="${s}"${s===pref.size?' selected':''}>${s}x${s}${(TYPES[pref.type].rule||'').startsWith('gattai')?L(' (2 ตาราง)',' (2 grids)'):''}</option>`).join('');
   $('pBox').value=pref.box;$('pBox').disabled=pref.size===9;
   document.querySelectorAll('#pDiff button').forEach(b=>b.classList.toggle('on',b.dataset.d===pref.diff));
+  freeBoardFollow();
 }
 $('pType').onchange=()=>{pref.type=$('pType').value;renderPlayForm();lsSet(PREF_KEY,pref)};
 $('pSize').onchange=()=>{pref.size=+$('pSize').value;renderPlayForm();lsSet(PREF_KEY,pref)};
 $('pBox').onchange=()=>{
   const box=$('pBox').value,c=G.cfg;
   // เลือกแนวตั้ง/แนวนอนแล้วเปลี่ยนกระดานให้ทันที เว้นแต่กระดานตอนนี้เป็นแนวนั้นอยู่แล้ว
-  const change=box!=='random'&&!(G.P&&c.type===pref.type&&c.size===pref.size&&c.diff===pref.diff&&G.P.orient===box);
+  const change=box!=='random'&&!ranked()&&!(G.P&&c.type===pref.type&&c.size===pref.size&&c.diff===pref.diff&&G.P.orient===box);
   const playing=G.P&&!G.done&&!G.revealed&&(G.val.some(v=>v)||G.notes.some(v=>v));
   if(change&&playing&&!confirm(L('เปลี่ยนแนวกรอบย่อยต้องเริ่มกระดานใหม่ ตัวเลขที่เติมไว้จะหายไป ต้องการเปลี่ยนไหม','Changing the box shape starts a new board and clears what you filled in. Change it?'))){$('pBox').value=pref.box;return}
   pref.box=box;lsSet(PREF_KEY,pref);
@@ -1633,21 +1655,22 @@ $('pBox').onchange=()=>{
 document.querySelectorAll('#pDiff button').forEach(b=>b.onclick=()=>{pref.diff=b.dataset.d;renderPlayForm();lsSet(PREF_KEY,pref)});
 
 /* ---------- เริ่ม / โหลดเกม ---------- */
+const metaText=c=>G.rk?`${DIFF_TH[c.diff]} · 🏆 ${L('แข่งขึ้นอันดับ','Ranked game')}`:`${DIFF_TH[c.diff]} · ${L('รหัส','code')} ${c.seed}`;
 function startGame(cfg,saved){
   const P=generatePuzzle(cfg.type,cfg.size,cfg.diff,hashStr('play|'+cfg.seed),cfg.box);
   const n=P.model.n;
-  Object.assign(G,{P,cfg,val:new Int8Array(n),notes:new Int16Array(n),wrong:new Uint8Array(n),sel:-1,undo:[],secs:0,paused:false,done:false,revealed:false,hints:0,hint:{level:0,cell:-1}});
+  Object.assign(G,{P,cfg,val:new Int8Array(n),notes:new Int16Array(n),wrong:new Uint8Array(n),sel:-1,undo:[],secs:0,paused:false,done:false,revealed:false,hints:0,hint:{level:0,cell:-1},rk:saved&&saved.rk||null});
   if(saved){
     if(saved.val&&saved.val.length===n)G.val=Int8Array.from(saved.val);
     if(saved.notes&&saved.notes.length===n)G.notes=Int16Array.from(saved.notes);
     Object.assign(G,{secs:saved.secs||0,hints:saved.hints||0,done:!!saved.done,revealed:!!saved.revealed});
   }
   $('gTitle').textContent=modeLabel(cfg);
-  $('gMeta').textContent=`${DIFF_TH[cfg.diff]} · ${L('รหัส','code')} ${cfg.seed}`;
+  $('gMeta').textContent=metaText(cfg);
   $('gRule').textContent=ruleText(cfg.type,cfg.size,P.orient);
   $('hintBox').textContent=L('คำใบ้จะค่อย ๆ บอกทีละขั้น: ชี้ช่อง → บอกตัวเลือก → เติมคำตอบ','Hints come step by step: point to a cell → show its options → fill in the answer');
   $('pauseCover').classList.remove('on');$('gPause').textContent=L('หยุด','Pause');
-  buildKeypad();updateHintUI();updateBanner();layoutBoard();saveGame();
+  buildKeypad();updateHintUI();updateBanner();layoutBoard();rkRestore();saveGame();
 }
 function newGame(){
   $('pNew').disabled=true;$('pNew').textContent=L('กำลังสร้างกระดาน …','Building board …');
@@ -1660,9 +1683,13 @@ function newGame(){
 function saveGame(){
   if(!G.P)return;
   if(G.mode==='daily'){saveDaily();return}
-  lsSet(PLAY_KEY,{cfg:G.cfg,val:Array.from(G.val),notes:Array.from(G.notes),secs:G.secs,hints:G.hints,done:G.done,revealed:G.revealed});
+  lsSet(PLAY_KEY,{cfg:G.cfg,val:Array.from(G.val),notes:Array.from(G.notes),secs:G.secs,hints:G.hints,done:G.done,revealed:G.revealed,rk:G.rk});
 }
-$('pNew').onclick=newGame;
+let quitArm=0;
+$('pNew').onclick=()=>{
+  if(ranked()&&Date.now()-quitArm>3000){quitArm=Date.now();$('pNew').textContent=L('กดอีกครั้งเพื่อเลิกแข่งกระดานนี้','Press again to give up this ranked game');setTimeout(()=>{if(!$('pNew').disabled)$('pNew').textContent=L('เริ่มกระดานใหม่','New board')},3000);return}
+  quitArm=0;newGame();
+};
 
 /* ---------- วาดกระดาน ---------- */
 function layoutBoard(){
@@ -1749,7 +1776,7 @@ function updateKeypadState(){
 }
 
 /* ---------- การป้อนค่า ---------- */
-function editable(){return G.P&&!G.done&&!G.revealed&&!G.paused&&G.sel>=0&&!G.P.givens[G.sel]&&!(G.mode==='daily'&&(!D.run||D.hidden))}
+function editable(){return G.P&&!G.done&&!G.revealed&&!G.paused&&G.sel>=0&&!G.P.givens[G.sel]&&!(G.mode==='daily'&&(!D.run||D.hidden))&&!(ranked()&&G.rk.hidden)}
 function pushUndo(i){G.undo.push({i,v:G.val[i],n:G.notes[i]});if(G.undo.length>300)G.undo.shift()}
 function inputValue(v){
   if(!editable())return;const i=G.sel;
@@ -1798,7 +1825,7 @@ $('tNote').onclick=()=>{G.noteMode=!G.noteMode;updateKeypadState()};
 $('tErase').onclick=eraseCell;
 $('tUndo').onclick=undoMove;
 $('tCheck').onclick=()=>{
-  if(!G.P||G.done||G.revealed||G.mode==='daily')return;
+  if(!G.P||G.done||G.revealed||G.mode==='daily'||ranked())return;
   let k=0;for(let i=0;i<G.P.model.n;i++)if(G.val[i]&&G.val[i]!==G.P.sol[i]){G.wrong[i]=1;k++}
   G.hints++;
   $('hintBox').textContent=k?L(`มี ${k} ช่องที่ยังไม่ถูกต้อง (ขีดเส้นใต้สีแดง) — การตรวจนับเป็นการใช้คำใบ้ 1 ครั้ง`,`${k} cell(s) are wrong (underlined in red) — checking counts as 1 hint`):L('ช่องที่เติมไว้ถูกต้องทั้งหมด เยี่ยมมาก — การตรวจนับเป็นการใช้คำใบ้ 1 ครั้ง','Everything you filled in is correct — checking counts as 1 hint');
@@ -1826,10 +1853,10 @@ function updateHintUI(){
   const lv=G.hint.level;
   document.querySelectorAll('#hintSteps span').forEach((s,i)=>s.classList.toggle('on',i<lv));
   $('pHint').textContent=L(`คำใบ้ (ขั้นที่ ${Math.min(lv+1,3)})`,`Hint (step ${Math.min(lv+1,3)})`);
-  $('pHint').disabled=!G.P||G.done||G.revealed;
+  $('pHint').disabled=!G.P||G.done||G.revealed||ranked();$('pReveal').disabled=ranked();
 }
 function giveHint(){
-  if(!G.P||G.done||G.revealed||G.mode==='daily')return;
+  if(!G.P||G.done||G.revealed||G.mode==='daily'||ranked())return;
   if(G.paused)resumeGame();
   const P=G.P,sy=SYMBOLS[P.sym];
   let wrongs=0;for(let i=0;i<P.model.n;i++)if(G.val[i]&&G.val[i]!==P.sol[i]&&!G.wrong[i]){G.wrong[i]=1;wrongs++}
@@ -1856,7 +1883,7 @@ function giveHint(){
 $('pHint').onclick=giveHint;
 let revealArm=0;
 $('pReveal').onclick=()=>{
-  if(!G.P||G.done||G.mode==='daily')return;
+  if(!G.P||G.done||G.mode==='daily'||ranked())return;
   if(Date.now()-revealArm>3000){revealArm=Date.now();$('pReveal').textContent=L('กดอีกครั้งเพื่อยืนยันการดูเฉลย','Press again to confirm');setTimeout(()=>{$('pReveal').textContent=L('ดูเฉลยทั้งกระดาน','Show full solution')},3000);return}
   revealArm=0;$('pReveal').textContent=L('ดูเฉลยทั้งกระดาน','Show full solution');
   G.revealed=true;G.done=true;G.sel=-1;
@@ -1870,19 +1897,21 @@ function checkSolved(){
   const P=G.P;if(G.done)return;
   for(let i=0;i<P.model.n;i++){if(!P.givens[i]&&G.val[i]!==P.sol[i])return}
   if(G.mode==='daily'){dailyComplete();return}
+  if(ranked()){rkComplete();return}
   G.done=true;G.sel=-1;addHistory('solved');updateHintUI();updateBanner();drawBoard();saveGame();
 }
 function updateBanner(){
   const b=$('solvedBanner');
   if(G.mode==='daily'){b.classList.remove('on');return}
-  if(G.done&&!G.revealed){b.innerHTML=`<b>正解</b> &nbsp;`+L(`เยี่ยมมาก! แก้สำเร็จในเวลา ${fmtTime(G.secs)}${G.hints?` · ใช้คำใบ้ ${G.hints} ครั้ง`:' · ไม่ใช้คำใบ้เลย'}`,`Well done! Solved in ${fmtTime(G.secs)}${G.hints?` · ${G.hints} hint(s)`:' · no hints'}`);b.classList.add('on')}
+  if(G.done&&!G.revealed){b.innerHTML=`<b>正解</b> &nbsp;`+L(`เยี่ยมมาก! แก้สำเร็จในเวลา ${fmtTime(G.secs)}${G.hints?` · ใช้คำใบ้ ${G.hints} ครั้ง`:' · ไม่ใช้คำใบ้เลย'}`,`Well done! Solved in ${fmtTime(G.secs)}${G.hints?` · ${G.hints} hint(s)`:' · no hints'}`)+(G.rk&&G.rk.res?`<br>🏆 ${L(`อันดับที่ ${G.rk.res.rank} จาก ${G.rk.res.players} คน`,`Rank ${G.rk.res.rank} of ${G.rk.res.players}`)}`:'');b.classList.add('on')}
   else b.classList.remove('on');
 }
-function resumeGame(){if(G.mode==='daily'){dailyUnhide();return}G.paused=false;$('pauseCover').classList.remove('on');$('gPause').textContent=L('หยุด','Pause');drawBoard()}
-$('gPause').onclick=()=>{if(!G.P||G.done||G.mode==='daily')return;if(G.paused){resumeGame();return}G.paused=true;$('pauseCover').classList.add('on');$('gPause').textContent=L('เล่นต่อ','Resume')};
+function resumeGame(){if(G.mode==='daily'){dailyUnhide();return}if(ranked()){G.rk.hidden=false;hideCover();saveGame();drawBoard();$('board').focus({preventScroll:true});return}G.paused=false;$('pauseCover').classList.remove('on');$('gPause').textContent=L('หยุด','Pause');drawBoard()}
+$('gPause').onclick=()=>{if(!G.P||G.done||G.mode==='daily'||ranked())return;if(G.paused){resumeGame();return}G.paused=true;$('pauseCover').classList.add('on');$('gPause').textContent=L('เล่นต่อ','Resume')};
 $('gResume').onclick=resumeGame;
 setInterval(()=>{
   if(G.mode==='daily'){dailyTick();return}
+  if(ranked()){G.secs=rkSecs();$('gTimer').textContent=fmtTime(G.secs);return}
   if(!G.P||G.done||G.paused||!playActive()||document.visibilityState!=='visible')return;
   G.secs++;$('gTimer').textContent=fmtTime(G.secs);if(G.secs%5===0)saveGame();
 },1000);
@@ -1914,7 +1943,7 @@ $('histClear').onclick=()=>{
 let examStarted=false;
 function showView(v){
   if(v==='daily'){v='play';if(G.mode!=='daily')setTimeout(()=>setMode('daily'),0)}
-  if(v!=='play')dailyLeave();
+  if(v!=='play'){dailyLeave();rkLeave()}
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('viewPlay').classList.toggle('on',v==='play');$('viewExam').classList.toggle('on',v==='exam');
   if(v==='exam'&&!examStarted){examStarted=true;generate()}
@@ -1954,8 +1983,8 @@ const shortThai=day=>{const d=new Date(day+'T00:00:00Z');if(LANG==='en')return d
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const siteUrl=()=>/^https?:$/.test(location.protocol)?location.origin+'/':SITE_URL;
 
-async function api(path,body){
-  const r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+async function api(path,body,base=API){
+  const r=await fetch(base+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok||!j)throw Object.assign(new Error((j&&j.message)||('HTTP '+r.status)),{code:j&&j.error,status:r.status});
   return j;
@@ -1970,7 +1999,7 @@ function hideCover(){$('pauseCover').classList.remove('on')}
 function setMode(m){
   if(m===G.mode)return;
   if(m==='daily'){
-    if(G.P){saveGame();freeSnapshot={cfg:G.cfg,val:Array.from(G.val),notes:Array.from(G.notes),secs:G.secs,hints:G.hints,done:G.done,revealed:G.revealed}}
+    if(G.P){rkLeave();saveGame();freeSnapshot={cfg:G.cfg,val:Array.from(G.val),notes:Array.from(G.notes),secs:G.secs,hints:G.hints,done:G.done,revealed:G.revealed,rk:G.rk}}
     G.mode='daily';enterDaily();
   }else{
     dailyLeave();saveDaily();
@@ -1982,8 +2011,7 @@ function setMode(m){
   }
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===G.mode));
   $('dailySide').hidden=G.mode!=='daily';$('freeSide').hidden=G.mode==='daily';
-  $('tCheck').style.visibility=G.mode==='daily'?'hidden':'';
-  $('gPause').style.display=G.mode==='daily'?'none':'';
+  rkPaint();if(G.mode==='free')loadFreeBoard();
   try{history.replaceState(null,'',G.mode==='daily'?'#daily':'#play')}catch(e){}
 }
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
@@ -2018,8 +2046,8 @@ function dailyLeave(){
   D.hidden=true;D.leaves++;saveDaily();
   D.cover='leave';showCover(L(`ตรวจพบการออกจากหน้าจอ (ครั้งที่ ${D.leaves})<br>ซ่อนกระดานไว้ — เวลายังเดินต่อ`,`You left the screen (${D.leaves}×)<br>the board is hidden — the clock keeps running`),L('กลับมาเล่น','Back to the game'));
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')dailyLeave()});
-window.addEventListener('blur',dailyLeave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){dailyLeave();rkLeave()}});
+window.addEventListener('blur',()=>{dailyLeave();rkLeave()});
 
 $('dStart').onclick=async()=>{
   const name=$('dName').value.trim().replace(/\s+/g,' ');
@@ -2141,13 +2169,106 @@ async function loadBoard(){
   try{
     const r=await api('board?day='+day);
     if(!r.top||!r.top.length){box.innerHTML=`<div class="small">${D.boardDay==='yday'?L('เมื่อวานยังไม่มีผู้ส่งผล','No results yesterday'):L('ยังไม่มีใครส่งผลวันนี้ — มาเป็นคนแรกกัน!','No results yet today — be the first!')}</div>`;return}
-    box.innerHTML=`<div class="small" style="margin-bottom:4px">${shortThai(r.day)} · ${L(`ผู้เล่น ${r.players} คน`,`${r.players} player(s)`)}</div><table class="lb">`+
-      r.top.map((x,i)=>`<tr class="${x.name===D.name?'me':''}"><td class="r">${i+1}</td><td>${esc(x.name)}${x.v?VF:''}${x.leaves?`<span class="lv" title="${L('ออกจากหน้าจอระหว่างเล่น','left the screen while playing')}">👁 ${x.leaves}</span>`:''}</td><td class="t">${fmtTime(x.secs)}</td></tr>`).join('')+'</table>';
-  }catch(e){
-    box.innerHTML=`<div class="small">${L('ตารางอันดับยังใช้งานไม่ได้ในตอนนี้','The leaderboard is not available right now')}${e.code==='no_db'?L(' (ผู้ดูแลยังไม่ได้เปิดฐานข้อมูล)',' (database not connected yet)'):''}</div>`;
-  }
+    box.innerHTML=boardHTML(shortThai(r.day)+' · ',r,D.name);
+  }catch(e){box.innerHTML=boardError(e)}
 }
-setInterval(()=>{if(G.mode==='daily'&&playActive()&&document.visibilityState==='visible')loadBoard()},60000);
+function boardHTML(head,r,me){
+  return `<div class="small" style="margin-bottom:4px">${head}${L(`ผู้เล่น ${r.players} คน`,`${r.players} player(s)`)}</div><table class="lb">`+
+      r.top.map((x,i)=>`<tr class="${x.name===me?'me':''}"><td class="r">${i+1}</td><td>${esc(x.name)}${x.v?VF:''}${x.leaves?`<span class="lv" title="${L('ออกจากหน้าจอระหว่างเล่น','left the screen while playing')}">👁 ${x.leaves}</span>`:''}</td><td class="t">${fmtTime(x.secs)}</td></tr>`).join('')+'</table>';
+}
+function boardError(e){
+    return `<div class="small">${L('ตารางอันดับยังใช้งานไม่ได้ในตอนนี้','The leaderboard is not available right now')}${e.code==='no_db'?L(' (ผู้ดูแลยังไม่ได้เปิดฐานข้อมูล)',' (database not connected yet)'):''}</div>`;
+}
+setInterval(()=>{if(!playActive()||document.visibilityState!=='visible')return;if(G.mode==='daily')loadBoard();else loadFreeBoard(true)},60000);
+
+/* ================== ตารางอันดับโหมดอิสระ (แยกตามรูปแบบ × ขนาด × ระดับ) ==================
+   กระดานแข่ง: เซิร์ฟเวอร์เลือกโจทย์และจับเวลา ไม่มีคำใบ้ ตรวจ เฉลย หรือหยุดเวลา
+   G.rk = {id, name, start, leaves, hidden, sent, res, err} (null = เล่นอิสระธรรมดา) */
+const FREE_API='/api/free/';
+function ranked(){return G.mode==='free'&&!!G.rk&&!G.done}
+const rkSecs=()=>Math.max(0,Math.floor((Date.now()-G.rk.start)/1000));
+function rkLeave(){
+  if(!ranked()||G.rk.hidden)return;
+  G.rk.hidden=true;G.rk.leaves++;G.sel=-1;saveGame();
+  showCover(L(`ตรวจพบการออกจากหน้าจอ (ครั้งที่ ${G.rk.leaves})<br>ซ่อนกระดานไว้ — เวลายังเดินต่อ`,`You left the screen (${G.rk.leaves}×)<br>the board is hidden — the clock keeps running`),L('กลับมาเล่น','Back to the game'));
+}
+function rkRestore(){
+  rkPaint();
+  if(!ranked()||!G.rk.hidden)return;
+  showCover(L('กลับมาแข่งต่อได้เลย<br>เวลายังเดินอยู่ตั้งแต่กดเริ่ม','Welcome back<br>the clock has been running since you started'),L('เล่นต่อ','Resume'));
+}
+function rkPaint(){
+  const lock=G.mode==='daily'||ranked(),k=G.mode==='free'?G.rk:null,msg=$('fMsg');
+  $('tCheck').style.visibility=lock?'hidden':'';$('gPause').style.display=lock?'none':'';
+  $('pBox').disabled=pref.size===9||ranked();
+  $('fPre').hidden=ranked();$('fRetry').hidden=!(k&&G.done&&!k.sent&&k.err&&k.retry);
+  msg.hidden=!k;if(!k)return;
+  const who=`${esc(k.name)} · ${modeLabel(G.cfg)} · ${DIFF_TH[G.cfg.diff]}`;
+  if(!G.done)msg.innerHTML=`<b>${L('กำลังแข่ง','Ranked game in progress')}</b> · ${who}<br>`+L('เติมให้ครบทุกช่อง ระบบจะส่งคำตอบให้อัตโนมัติ','Fill every cell and your answer is sent automatically');
+  else if(k.res)msg.innerHTML=`<div class="result-big">${fmtTime(k.res.secs)}</div><div class="result-sub"><b>${L(`อันดับที่ ${k.res.rank} จาก ${k.res.players} คน`,`Rank ${k.res.rank} of ${k.res.players}`)}</b><br>${who}${k.res.best<k.res.secs?`<br>${L('เวลาดีที่สุดของคุณ','Your best time')} ${fmtTime(k.res.best)}`:''}</div>`;
+  else if(k.err)msg.innerHTML=L('ส่งผลไม่สำเร็จ: ','Could not send result: ')+esc(k.err);
+  else msg.textContent=L('กำลังส่งผล …','Sending result …');
+}
+$('fName').value=lsGet(NAME_KEY,'')||'';
+$('fStart').onclick=async()=>{
+  const name=$('fName').value.trim().replace(/\s+/g,' '),msg=$('fMsg'),b=$('fStart');
+  const say=t=>{msg.hidden=false;msg.textContent=t};
+  if(!name){say(L('กรุณาใส่ชื่อก่อนเริ่ม','Please enter your name first'));$('fName').focus();return}
+  lsSet(NAME_KEY,name);
+  const c={type:pref.type,size:pref.size,diff:pref.diff};
+  b.disabled=true;b.textContent=L('กำลังเริ่ม …','Starting …');
+  try{
+    const r=await api('start',{name,box:pref.box,...c},FREE_API),start=Date.now();
+    if(G.mode!=='free'){return}
+    startGame({...c,box:r.box,seed:r.seed},{rk:{id:r.id,name,start,leaves:0,hidden:false,sent:false,res:null,err:null}});
+    if(!playActive()||document.visibilityState==='hidden')rkLeave();
+    $('gTimer').textContent='00:00';$('board').focus({preventScroll:true});
+    if(window.innerWidth<=900)$('gTitle').closest('.board-card').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    console.error(e);
+    say(e.code==='limit'?L('วันนี้เริ่มแข่งครบจำนวนครั้งที่กำหนดแล้ว','Ranked start limit reached for today'):L('เริ่มแข่งไม่ได้ในตอนนี้ ลองใหม่อีกครั้ง หรือเล่นแบบธรรมดาไปก่อน','Could not start a ranked game. Try again, or play a normal board.'));
+  }finally{b.disabled=false;b.textContent=L('🏆 เริ่มแข่งขึ้นอันดับ','🏆 Start a ranked game')}
+};
+function rkComplete(){
+  G.secs=rkSecs();G.done=true;G.sel=-1;G.rk.hidden=false;hideCover();
+  addHistory('solved');updateHintUI();updateBanner();drawBoard();rkSend();
+}
+async function rkSend(){
+  const k=G.rk,P=G.P;k.err=null;k.retry=false;
+  const grid=Array.from({length:P.model.n},(_,i)=>P.givens[i]||G.val[i]).join('');
+  const save=()=>{if(G.rk===k){rkPaint();if(G.mode==='free')saveGame()}else if(freeSnapshot&&freeSnapshot.rk===k){const s=lsGet(PLAY_KEY,null);if(s&&s.rk&&s.rk.id===k.id){s.rk=k;lsSet(PLAY_KEY,s)}}};
+  save();
+  for(let n=0;;n++){
+    try{k.res=await api('finish',{id:k.id,grid,leaves:k.leaves},FREE_API);k.sent=true;break}
+    catch(e){
+      const final=e.status>=400&&e.status<500;   // คำตอบถูกปฏิเสธ ส่งซ้ำก็ไม่ผ่าน
+      if(final||n>=2){k.err=e.message;k.retry=!final;break}
+      await new Promise(r=>setTimeout(r,1500*(n+1)));
+    }
+  }
+  if(k.res&&G.rk===k){G.secs=k.res.secs;$('gTimer').textContent=fmtTime(G.secs);updateBanner()}
+  save();
+  if(G.mode==='free')loadFreeBoard();
+}
+$('fRetry').onclick=rkSend;
+/* ตารางแสดงตามรูปแบบที่เลือกในฟอร์ม */
+function freeBoardFollow(){
+  $('fFor').textContent=`${modeLabel(pref)} · ${DIFF_TH[pref.diff]}`;
+  const key=[pref.type,pref.size,pref.diff].join('|');
+  if(key!==F.key){F.key=key;if(G.mode==='free'&&G.P)loadFreeBoard()}
+}
+document.querySelectorAll('#fPeriod button').forEach(b=>b.onclick=()=>{F.period=b.dataset.p;document.querySelectorAll('#fPeriod button').forEach(x=>x.classList.toggle('on',x===b));loadFreeBoard()});
+$('fRefresh').onclick=()=>loadFreeBoard();
+async function loadFreeBoard(quiet){
+  const box=$('fBoard'),seq=++F.seq;
+  if(!quiet)box.innerHTML='<div class="small">'+L('กำลังโหลด …','Loading …')+'</div>';
+  let html;
+  try{
+    const r=await api('board?'+new URLSearchParams({type:pref.type,size:pref.size,diff:pref.diff,period:F.period}),null,FREE_API);
+    html=r.top.length?boardHTML('',r,lsGet(NAME_KEY,'')):`<div class="small">${L('ยังไม่มีใครขึ้นตารางนี้ — มาเป็นคนแรกกัน!','Nobody is on this board yet — be the first!')}</div>`;
+  }catch(e){html=boardError(e)}
+  if(seq===F.seq)box.innerHTML=html;   // เลือกรูปแบบอื่นไปแล้วระหว่างรอ
+}
 
 /* บัญชี Math a Day (account.mathaday.app): เข้าด้วย Google แล้วชื่อในตารางมี ✓ คนอื่นสวมรอยไม่ได้ */
 const VF='<span title="ยืนยันด้วยบัญชี Google" style="color:#16a34a;font-size:12px;margin-left:4px">✓</span>';
@@ -2155,11 +2276,13 @@ const VF='<span title="ยืนยันด้วยบัญชี Google" sty
   if(!/(^|.)mathaday.app$/.test(location.hostname))return;
   if(!window.MathADay)await new Promise(r=>{const s=document.createElement('script');s.src='https://account.mathaday.app/sdk.js';s.onload=s.onerror=r;document.head.appendChild(s)});
   if(!window.MathADay)return;
-  const me=await MathADay.me(),box=$('dAcc');
+  const me=await MathADay.me();
+  for(const box of [$('dAcc'),$('fAcc')]){
   box.hidden=false;
-  if(me){box.innerHTML='<span style="color:#16a34a">✓ '+L('เข้าด้วยบัญชี Google แล้ว ผลของคุณจะมีเครื่องหมาย ✓','Signed in with Google: your results get a ✓')+'</span>';return}
-  box.innerHTML='<a href="#" id="dGoogle" style="font-weight:600">'+L('เข้าด้วย Google','Sign in with Google')+'</a> '+L('เพื่อให้ชื่อในตารางมี ✓ กันคนใช้ชื่อซ้ำ','to get a ✓ next to your name');
-  $('dGoogle').onclick=e=>{e.preventDefault();MathADay.signIn(location.href)};
+  if(me){box.innerHTML='<span style="color:#16a34a">✓ '+L('เข้าด้วยบัญชี Google แล้ว ผลของคุณจะมีเครื่องหมาย ✓','Signed in with Google: your results get a ✓')+'</span>';continue}
+  box.innerHTML='<a href="#" style="font-weight:600">'+L('เข้าด้วย Google','Sign in with Google')+'</a> '+L('เพื่อให้ชื่อในตารางมี ✓ กันคนใช้ชื่อซ้ำ','to get a ✓ next to your name');
+  box.querySelector('a').onclick=e=>{e.preventDefault();MathADay.signIn(location.href)};
+  }
 })();
 
 $('langBtn').onclick=()=>{setLang(LANG==='en'?'th':'en');proPaint()};

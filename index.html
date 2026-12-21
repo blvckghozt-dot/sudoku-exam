@@ -404,7 +404,8 @@ header::after{background:linear-gradient(100deg,#22d3ee,#a78bfa 55%,#ff7ccd);rig
       <div><label>รหัสชุดข้อสอบ</label><input type="text" id="seed"></div>
     </div>
     <div><label>แนวหน้าข้อสอบ</label>
-      <select id="layout"><option value="l">แนวนอน หน้าละ 2 ข้อ</option><option value="p2">แนวตั้ง หน้าละ 2 ข้อ</option><option value="p1">แนวตั้ง หน้าละ 1 ข้อ</option></select></div>
+      <select id="layout"><option value="l">แนวนอน หน้าละ 2 ข้อ</option><option value="p2">แนวตั้ง หน้าละ 2 ข้อ</option><option value="p1">แนวตั้ง หน้าละ 1 ข้อ</option><option value="bk">สมุดเล่มเล็ก (พับครึ่ง) หน้าละ 1 ข้อ</option></select></div>
+    <div class="small" id="bkNote" style="margin-top:6px" hidden></div>
     <button class="btn ghost" id="newSeed">สุ่มชุดใหม่ทั้งหมด</button>
     <div class="small" style="margin-top:6px">ใช้รหัสชุดเดิม = ได้ข้อสอบชุดเดิมทุกครั้ง</div>
     <label class="check"><input type="checkbox" id="optCover" checked> หน้าปก (ชื่อ โรงเรียน ตารางคะแนน)</label>
@@ -1171,6 +1172,30 @@ function puzzlePage(st,pair,startIdx){
   }};
 }
 
+/* ---------- สมุดเล่มเล็ก: กระดาษแนวนอนพับครึ่ง เย็บกลาง ---------- */
+// จำนวนหน้าเป็นพหุคูณของ 4 เสมอ หน้าที่เหลือท้ายเล่มเป็นหน้าทด
+const bookletCount=st=>Math.ceil((st.items.length+(st.cover?1:0))/4)*4;
+// ลำดับหน้าในแต่ละด้านของแผ่น [ซ้าย, ขวา] สำหรับพิมพ์สองหน้า พลิกขอบสั้น
+function bookletSides(n){const o=[];for(let s=0;s<n/4;s++)o.push([n-2*s,1+2*s],[2+2*s,n-1-2*s]);return o}
+function bookletPages(st,puzzles){
+  const [PW]=PAPER[st.paper],one={...st,layout:'p1'};
+  const list=puzzles.map((P,i)=>({pg:puzzlePage(one,[P],i),num:true}));
+  if(st.cover)list.unshift({pg:coverPage(st,puzzles),cover:true});
+  const n=Math.ceil(list.length/4)*4;
+  while(list.length<n)list.push({num:true,pg:{draw(ctx,W){ctx.fillStyle='#777';font(ctx,12,false);textAt(ctx,'พื้นที่ทด',W/2,46,'center')}}});
+  return bookletSides(n).map(side=>({orient:'l',draw(ctx,W,H){
+    side.forEach((no,k)=>{
+      const it=list[no-1],z=it.cover?W/2/PW:0.9,w=W/2/z,h=H/z; // หน้าปกออกแบบไว้เต็มแผ่น จึงย่อลงครึ่งแผ่น
+      ctx.save();ctx.translate(k*W/2,0);ctx.scale(z,z);
+      it.pg.draw(ctx,w,h);
+      if(it.num){font(ctx,10,false);ctx.fillStyle='#555';textAt(ctx,String(no),w/2,h-28,'center')}
+      ctx.restore();
+    });
+    // ขีดบอกรอยพับ
+    ctx.strokeStyle='#999';ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(W/2,8);ctx.lineTo(W/2,20);ctx.moveTo(W/2,H-20);ctx.lineTo(W/2,H-8);ctx.stroke();
+  }}));
+}
+
 function answerPages(st,puzzles){
   const pages=[],perPage=6;
   for(let p=0;p<puzzles.length;p+=perPage){
@@ -1198,7 +1223,8 @@ function answerPages(st,puzzles){
 
 function buildPages(st,puzzles,which){
   const pages=[];
-  if(which!=='key'){
+  if(which!=='key'&&st.layout==='bk')pages.push(...bookletPages(st,puzzles));
+  else if(which!=='key'){
     if(st.cover)pages.push(coverPage(st,puzzles));
     const per=st.layout==='p1'?1:2;
     for(let i=0;i<puzzles.length;i+=per)pages.push(puzzlePage(st,puzzles.slice(i,i+per),i));
@@ -1290,7 +1316,7 @@ const TEXT_PAIRS=[
  ['หัวเรื่อง บรรทัดที่ 1','Title line 1'],['หัวเรื่อง บรรทัดที่ 2','Title line 2'],['หัวเรื่อง บรรทัดที่ 3','Title line 3'],['หัวเรื่องหน้าเฉลย','Answer key title'],
  ['รายการข้อ','Puzzles'],['+ เพิ่มข้อ','+ Add puzzle'],['↻ = สุ่มเฉพาะข้อนั้นใหม่ · ✕ = ลบข้อ','↻ = re-roll that puzzle · ✕ = remove'],
  ['ตั้งค่า','Settings'],['กรอบย่อย 6x6 / 8x8','Box shape 6x6 / 8x8'],['แนวนอน (2x3 / 2x4)','Horizontal (2x3 / 2x4)'],['แนวตั้ง (3x2 / 4x2)','Vertical (3x2 / 4x2)'],['สุ่มแต่ละข้อ','Random per puzzle'],
- ['รอบการแข่งขัน','Round'],['รอบคัดเลือก','Qualifying'],['รอบชิงชนะเลิศ','Final'],['ขนาดกระดาษ','Paper size'],['แนวหน้าข้อสอบ','Exam page layout'],['แนวนอน หน้าละ 2 ข้อ','Landscape, 2 per page'],['แนวตั้ง หน้าละ 2 ข้อ','Portrait, 2 per page'],['แนวตั้ง หน้าละ 1 ข้อ','Portrait, 1 per page'],['รหัสชุดข้อสอบ','Set code'],
+ ['รอบการแข่งขัน','Round'],['รอบคัดเลือก','Qualifying'],['รอบชิงชนะเลิศ','Final'],['ขนาดกระดาษ','Paper size'],['แนวหน้าข้อสอบ','Exam page layout'],['แนวนอน หน้าละ 2 ข้อ','Landscape, 2 per page'],['แนวตั้ง หน้าละ 2 ข้อ','Portrait, 2 per page'],['แนวตั้ง หน้าละ 1 ข้อ','Portrait, 1 per page'],['สมุดเล่มเล็ก (พับครึ่ง) หน้าละ 1 ข้อ','Folded booklet, 1 per page'],['รหัสชุดข้อสอบ','Set code'],
  ['สุ่มชุดใหม่ทั้งหมด','New random set'],['ใช้รหัสชุดเดิม = ได้ข้อสอบชุดเดิมทุกครั้ง','Same set code = same puzzles every time'],
  ['หน้าปก (ชื่อ โรงเรียน ตารางคะแนน)','Cover page (name, school, score table)'],['แสดงเฉลยในหน้าตัวอย่าง','Show answer key in preview'],
  ['บันทึก PDF (ข้อสอบ + เฉลย)','Save PDF (exam + key)'],['บันทึก PDF (เฉพาะข้อสอบ)','Save PDF (exam only)'],['บันทึก PDF (เฉพาะเฉลย)','Save PDF (key only)'],['สั่งพิมพ์','Print'],
@@ -1396,7 +1422,14 @@ function load(){try{const s=JSON.parse(localStorage.getItem('sudokuExamState'));
 /* แนวกรอบของข้อ: เลือกเฉพาะข้อได้ ถ้าไม่เลือกใช้ค่ารวมของชุด */
 const boxOf=it=>(it.size!==9&&it.box)||state.boxMode;
 
+function bookletNote(){
+  const b=$('bkNote');b.hidden=state.layout!=='bk';if(b.hidden)return;
+  const n=bookletCount(state);
+  b.textContent=L(`สมุด ${n} หน้า ใช้กระดาษ ${n/4} แผ่นต่อเล่ม · พิมพ์ 2 หน้า เลือก “พลิกตามขอบสั้น” ขนาดจริง (100%) แล้วซ้อนแผ่น พับครึ่ง เย็บกลาง · ในตัวอย่างหน้าจะสลับกัน พับแล้วเรียงถูกเอง · เฉลยเป็นหน้าเต็มแยกจากเล่ม แนะนำให้บันทึกแยกไฟล์`,
+    `${n}-page booklet, ${n/4} sheet(s) per copy · print double-sided, “flip on short edge”, actual size (100%), then stack, fold in half and staple the middle · pages look out of order in the preview but are right once folded · the answer key is on separate full pages, best saved as its own file`);
+}
 function renderForm(){
+  bookletNote();
   for(const k of ['t1','t2','t3','t4','seed'])$(k).value=state[k];
   $('paper').value=state.paper;$('layout').value=state.layout||'l';$('optCover').checked=state.cover;$('optKey').checked=state.key;
   $('boxMode').value=state.boxMode;$('round').value=state.round;
@@ -1593,7 +1626,7 @@ document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{state.dif
 for(const k of ['t1','t2','t3','t4'])$(k).addEventListener('input',()=>{state[k]=$(k).value;save();if(puzzles){built=JSON.stringify(state);preview()}});
 $('seed').addEventListener('change',()=>{state.seed=$('seed').value.trim()||randomSeed();save();renderForm();generate()});
 $('paper').onchange=()=>{state.paper=$('paper').value;save();if(puzzles){built=JSON.stringify(state);preview()}};
-$('layout').onchange=()=>{state.layout=$('layout').value;save();if(puzzles){built=JSON.stringify(state);preview()}};
+$('layout').onchange=()=>{state.layout=$('layout').value;save();bookletNote();if(puzzles){built=JSON.stringify(state);preview()}};
 $('optCover').onchange=()=>{state.cover=$('optCover').checked;save();if(puzzles){built=JSON.stringify(state);preview()}};
 $('boxMode').onchange=()=>{state.boxMode=$('boxMode').value;save();generate()};
 $('round').onchange=()=>{state.round=$('round').value;
